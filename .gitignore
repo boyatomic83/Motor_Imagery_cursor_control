@@ -1,0 +1,6 @@
+# dataset (~770 MB) - fetch with ./scripts/download_data.sh
+data/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/

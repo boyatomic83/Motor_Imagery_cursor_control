@@ -1,0 +1,14 @@
+{
+  "name": "mi-cursor",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {}
+  },
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": { "label": "Desktop (noVNC) - password: vscode", "onAutoForward": "notify" }
+  },
+  "hostRequirements": { "cpus": 4 },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg libsdl2-2.0-0 && pip install --index-url https://download.pytorch.org/whl/cpu torch && pip install -r requirements.txt",
+  "customizations": { "vscode": { "extensions": ["ms-python.python"] } }
+}

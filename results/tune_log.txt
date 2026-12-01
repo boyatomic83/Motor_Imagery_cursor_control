@@ -1,0 +1,10 @@
+decoded 54 held-out runs
+tau=0.5 gamma=3.0 speed=400: hit 38.8% wrong 40.3% timeout 20.9% 3.33 bits/min
+tau=0.1 gamma=3.0 speed=400: hit 38.1% wrong 42.2% timeout 19.7% 3.09 bits/min
+tau=0.8 gamma=3.0 speed=400: hit 38.6% wrong 37.1% timeout 24.3% 3.05 bits/min
+tau=0.3 gamma=3.0 speed=400: hit 38.2% wrong 41.5% timeout 20.4% 3.02 bits/min
+tau=0.5 gamma=3.0 speed=300: hit 38.5% wrong 36.1% timeout 25.4% 2.99 bits/min
+tau=0.3 gamma=3.0 speed=300: hit 38.5% wrong 37.1% timeout 24.3% 2.97 bits/min
+tau=0.2 gamma=3.0 speed=400: hit 38.2% wrong 42.2% timeout 19.6% 2.96 bits/min
+tau=0.1 gamma=3.0 speed=300: hit 38.7% wrong 37.2% timeout 24.0% 2.92 bits/min
+(untuned default tau=0.3 gamma=1 speed=250: hit 30.6% 1.15 bits/min)

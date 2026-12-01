@@ -1,0 +1,10 @@
+A01: hit 33.3% wrong 51.4% timeout 15.3% t_hit 1.64s 0.86 bits/min fix-drift 330px compute 0.84ms
+A02: hit 19.8% wrong 46.5% timeout 33.7% t_hit 1.87s 0.00 bits/min fix-drift 306px compute 0.82ms
+A03: hit 29.5% wrong 48.6% timeout 21.9% t_hit 1.44s 0.24 bits/min fix-drift 286px compute 0.82ms
+A04: hit 18.4% wrong 50.7% timeout 30.9% t_hit 1.55s 0.00 bits/min fix-drift 254px compute 0.81ms
+A05: hit 25.0% wrong 53.5% timeout 21.5% t_hit 1.40s 0.00 bits/min fix-drift 281px compute 0.79ms
+A06: hit 23.3% wrong 53.8% timeout 22.9% t_hit 1.77s 0.00 bits/min fix-drift 259px compute 0.81ms
+A07: hit 56.6% wrong 25.7% timeout 17.7% t_hit 2.55s 7.26 bits/min fix-drift 189px compute 0.80ms
+A08: hit 23.3% wrong 50.7% timeout 26.0% t_hit 1.55s 0.00 bits/min fix-drift 330px compute 0.82ms
+A09: hit 28.1% wrong 47.6% timeout 24.3% t_hit 1.67s 0.11 bits/min fix-drift 330px compute 0.84ms
+mean: {'hit_rate': 0.286, 'wrong_rate': 0.476, 'timeout_rate': 0.238, 'mean_time_to_hit_s': 1.716, 'bits_per_min': 0.941}

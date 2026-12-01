@@ -1,0 +1,10 @@
+numpy>=2.0
+scipy>=1.13
+scikit-learn>=1.5
+pyriemann>=0.7
+torch>=2.3          # EEGNet (CPU build is enough)
+pylsl>=1.17         # bundles liblsl wheels
+pygame>=2.5
+matplotlib>=3.8
+pynput>=1.7         # optional: drive the real OS mouse pointer
+pytest>=8

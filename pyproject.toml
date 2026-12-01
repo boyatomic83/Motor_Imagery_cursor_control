@@ -1,0 +1,11 @@
+[project]
+name = "micursor"
+version = "0.1.0"
+description = "Real-time motor-imagery EEG cursor control: CSP / Riemannian / EEGNet decoders streamed over LabStreamingLayer"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+packages = ["micursor", "micursor.models"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
