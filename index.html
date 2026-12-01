@@ -1,0 +1,451 @@
+<meta charset="utf-8">
+<title>Motor-Imagery Cursor</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical portfolio piece for recruiters and engineers
+   IDEA a BCI lab console: the replay runs like the real instrument, then the measurements
+   PICTURE the live center-out arena driven by the recorded decoder stream, with intent bars and EEG
+   COLOUR oxford blue band, white panels, magenta for results; class hues from the validated palette
+   TYPE Red Hat Display + Red Hat Text (+ Mono for figures in the console)
+   LAYOUT laptop: title row with key figures, console (arena | panel) beneath; phone: title, arena, panel stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#0f1a33,#eef2fb);--muted:light-dark(#4f5d78,#a3b0cc);--rule:light-dark(#e2e7f0,#1f2c52);--panel:light-dark(#f5f7fb,#0c1736);--accent:light-dark(#d10f58,#ff4f8b);--band:#0b1f4b;--deep:#060f2b;--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--grey:light-dark(#8a8f99,#9c9c9c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(24px,2.6vw,32px);max-width:24ch}
+h3{font-size:18px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{background:var(--band);color:#eef2fb;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(24px,3.5vw,44px))}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:24px}
+.lede{color:#c4cee6;max-width:58ch;margin:12px 0 0}
+.lede a{color:#fff}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.fig1{border-top:2px solid #2c4580;padding-top:10px}
+.fig1 b{display:block;font:700 clamp(26px,3vw,36px)/1 "Red Hat Display",sans-serif;color:#fff;white-space:nowrap}
+.fig1 b.hot{color:#ff4f8b}
+.fig1 span{display:block;font-size:13.5px;color:#b5c0da;margin-top:6px;line-height:1.35}
+.console{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:var(--deep);border:1px solid #1c2f63;border-radius:14px;overflow:hidden}
+.arena{position:relative;aspect-ratio:1/1;max-height:620px;width:100%}
+.arena canvas,.eeg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.side{padding:20px 22px;border-left:1px solid #1c2f63;display:flex;flex-direction:column;gap:16px;color:#dfe6f5}
+.lbl{font-size:13px;color:#93a1c2;margin:0 0 8px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chip{background:#0d1a40;border:1px solid #23376f;color:#dfe6f5;border-radius:9px;padding:7px 4px;font:600 15px "Red Hat Display",sans-serif;cursor:pointer;min-height:44px;line-height:1.15}
+.chip small{display:block;font:500 12px "Red Hat Text",sans-serif;color:#93a1c2}
+.chip[aria-pressed=true]{background:#e8edf9;color:#0b1f4b;border-color:#e8edf9}
+.chip[aria-pressed=true] small{color:#3a4a6c}
+.chip:focus-visible,.btn:focus-visible,.seg button:focus-visible{outline:2px solid #ff4f8b;outline-offset:2px}
+.transport{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{background:#ff4f8b;color:#14061a;border:0;border-radius:9px;min-height:40px;padding:0 16px;font:600 15px "Red Hat Text",sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:#dfe6f5;border:1px solid #33497f}
+.seg{display:inline-flex;border:1px solid #33497f;border-radius:9px;overflow:hidden}
+.seg button{background:transparent;color:#c4cee6;border:0;min-height:38px;padding:0 11px;font:500 14px "Red Hat Text",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:#23376f;color:#fff}
+.clock{font:500 14px "Red Hat Mono",monospace;color:#93a1c2;margin-left:auto;white-space:nowrap}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:88px minmax(0,1fr) 40px;align-items:center;gap:10px;font-size:14px}
+.bar i{display:block;height:10px;border-radius:5px;background:#182a5a;overflow:hidden}
+.bar i em{display:block;height:100%;border-radius:5px}
+.bar b{font:500 13px "Red Hat Mono",monospace;text-align:right;color:#fff}
+.eeg{position:relative;height:96px}
+.score{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.score div{font-size:12.5px;color:#93a1c2}
+.score b{display:block;font:700 20px "Red Hat Display",sans-serif;color:#fff}
+details.ctl{border-top:1px solid #1c2f63;padding-top:12px}
+details.ctl summary{cursor:pointer;font-weight:600;min-height:28px}
+.sl{display:grid;grid-template-columns:118px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;margin-top:10px}
+.sl output{font:500 13px "Red Hat Mono",monospace;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;accent-color:#ff4f8b;height:28px}
+.what{font-size:14px;color:#b5c0da;margin:14px 0 0;max-width:110ch}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px);align-items:start}
+.sec p{color:var(--muted);margin:12px 0 0;max-width:62ch}
+.sec p strong{color:var(--ink)}
+.rule{border-top:1px solid var(--rule)}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:22px}
+.stn{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px}
+.stn b{display:block;font:700 15px "Red Hat Display",sans-serif}
+.stn span{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:4px}
+.stn em{display:block;font:600 18px "Red Hat Display",sans-serif;color:var(--accent);font-style:normal;margin-top:8px;white-space:nowrap}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:14px;gap:2px;background:var(--bg)}
+.stack i{display:block;height:100%}
+.chart{position:relative;height:300px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:13px "Red Hat Text",sans-serif;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:7px;white-space:nowrap;transform:translate(-50%,-115%);opacity:0;transition:opacity .1s;z-index:3}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:16px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.legend i.dash{width:18px;height:0;border-radius:0;border-top:2.5px dashed var(--c4)}
+.legend i.line{width:18px;height:3px;border-radius:2px}
+.dots{display:grid;gap:4px;position:relative}
+.drow{display:grid;grid-template-columns:52px minmax(0,1fr) 54px;align-items:center;gap:10px;height:30px;font-size:14px}
+.drow.mean{font-weight:600;border-top:1px solid var(--rule);height:38px}
+.track{position:relative;height:100%}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--rule)}
+.dot{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;border:2px solid var(--bg);cursor:default}
+.chance{position:absolute;top:0;bottom:0;border-left:1.5px dashed var(--grey)}
+.axis{display:grid;grid-template-columns:52px minmax(0,1fr) 54px;gap:10px;font-size:13px;color:var(--muted)}
+.axis div{position:relative;height:18px}
+.axis span{position:absolute;transform:translateX(-50%)}
+.drow .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.seg2{display:inline-flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden;margin-top:14px}
+.seg2 button{background:transparent;color:var(--ink);border:0;min-height:38px;padding:0 13px;font:500 14px "Red Hat Text",sans-serif;cursor:pointer}
+.seg2 button[aria-pressed=true]{background:var(--band);color:#fff}
+.limits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:20px}
+.limits div{border-top:2px solid var(--ink);padding-top:12px}
+.limits p{margin:6px 0 0;color:var(--muted);font-size:15px}
+.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.stat{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font:700 26px "Red Hat Display",sans-serif;white-space:nowrap}
+.stat span{font-size:13.5px;color:var(--muted)}
+footer{font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}
+@media(max-width:980px){.top{grid-template-columns:minmax(0,1fr)}.console{grid-template-columns:minmax(0,1fr)}.side{border-left:0;border-top:1px solid #1c2f63}.arena{max-height:560px}.sec{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.fig1 span{font-size:12.5px}.side{padding:16px}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.limits{grid-template-columns:minmax(0,1fr)}.score b{font-size:18px}.sl{grid-template-columns:96px minmax(0,1fr) 56px}.clock{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Motor-imagery cursor control from scalp EEG</h1>
+        <p class="lede">A decoder trained on one day of 22-channel EEG steers a cursor from the <em>next</em> day's recording, streamed in real time over LabStreamingLayer. Imagined left hand, right hand, feet and tongue move it left, right, down and up; no intent keeps it still. <a href="https://github.com/boyatomic83/Motor_Imagery_cursor_control">Code on GitHub</a></p>
+      </div>
+      <div class="figs">
+        <div class="fig1"><b class="hot" id="f-lat">7.2 ms</b><span>median latency, newest EEG sample to frame on screen</span></div>
+        <div class="fig1"><b id="f-acc">65.3%</b><span>4-class accuracy on an unseen day (chance 25%)</span></div>
+        <div class="fig1"><b id="f-bits">8.3</b><span>bits/min, best subject; 3.2 mean of 9</span></div>
+      </div>
+    </div>
+
+    <div class="console" id="console">
+      <div class="arena"><canvas id="arena" aria-label="Center-out cursor task replay"></canvas></div>
+      <div class="side">
+        <div>
+          <p class="lbl">Subject (hit rate over the whole day-2 session)</p>
+          <div class="chips" id="chips"></div>
+        </div>
+        <div class="transport">
+          <button class="btn" id="play">Pause</button>
+          <div class="seg" id="speed"><button data-s="1" aria-pressed="true">1×</button><button data-s="2">2×</button><button data-s="4">4×</button></div>
+          <button class="btn ghost" id="restart">Restart</button>
+          <span class="clock" id="clock">0:00 / 5:00</span>
+        </div>
+        <div>
+          <p class="lbl">Decoded intent (smoothed posterior)</p>
+          <div class="bars" id="bars"></div>
+        </div>
+        <div>
+          <p class="lbl">EEG over the motor strip: C3, Cz, C4, 8–30 Hz, last 3 s</p>
+          <div class="eeg"><canvas id="eeg"></canvas></div>
+        </div>
+        <div class="score" id="score"></div>
+        <details class="ctl">
+          <summary>Controller settings</summary>
+          <div class="sl"><label for="s-tau">Smoothing τ</label><input id="s-tau" type="range" min="0.05" max="1.5" step="0.05"><output id="o-tau"></output></div>
+          <div class="sl"><label for="s-gamma">Sharpening γ</label><input id="s-gamma" type="range" min="1" max="4" step="0.25"><output id="o-gamma"></output></div>
+          <div class="sl"><label for="s-speed">Cursor speed</label><input id="s-speed" type="range" min="100" max="700" step="25"><output id="o-speed"></output></div>
+          <p class="lbl" style="margin:12px 0 8px" id="whatif"></p>
+          <button class="btn ghost" id="reset">Reset to day-1 tuning</button>
+        </details>
+      </div>
+    </div>
+    <p class="what">What you are watching: EEG recorded in 2008 (BCI Competition IV 2a, session E, first 5 minutes) and the probabilities the project's online decoder produced from it, chunk by chunk, using a model trained only on session T. Your browser replays that stream through the same cursor logic as the Python app; it reads none of your input. The highlighted target is the movement the subject was cued to imagine.</p>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap sec">
+    <div>
+      <h2>The live pipeline adds about 7 ms</h2>
+      <p>Three processes talk over LSL, as they would with a real headset. Every control sample carries the timestamp of the newest EEG sample it used, so each update's delay is <strong>measured</strong> per stage, not estimated. Over <strong id="l-n">14,955</strong> updates in two 5-minute real-time runs, every one arrived in under 100 ms.</p>
+      <div class="route" id="route"></div>
+      <div class="stack" id="stack" aria-label="Median time per stage, to scale"></div>
+      <p style="font-size:14px;margin-top:8px">Median per stage, to scale. Measured from LSL publish to frame flip; amplifier buffering and display scan-out are outside it.</p>
+    </div>
+    <div>
+      <div class="seg2" id="latsel"><button data-p="ts_lr" aria-pressed="true">Tangent space + LR</button><button data-p="eegnet">EEGNet</button></div>
+      <div class="chart" id="hist" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap sec">
+    <div>
+      <h2>Across days, Riemannian tangent space decodes best</h2>
+      <p>Each model was trained on session T and scored on session E, recorded on a different day: the realistic test, because EEG drifts between sessions. Window: 0.5–2.5 s after the cue. Subjects differ more than methods do: A02, A05 and A06 stay near 45% whatever the model.</p>
+      <div class="statgrid" id="kappas"></div>
+      <p style="font-size:14px">Reference: the competition winner (filter-bank CSP) reported mean κ 0.57 on this split, as its best κ over time; ours are at one fixed window.</p>
+    </div>
+    <div>
+      <div class="legend" id="leg-acc"></div>
+      <div class="dots" id="dots"></div>
+      <div class="axis"><i></i><div id="axis"></div><i></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap sec">
+    <div>
+      <h2>Offline accuracy is not online control</h2>
+      <p>As the 2 s window slides past the cue, the covariance model's belief in <strong>rest</strong> fades over about two seconds while the imagined class rises. EEGNet scores almost the same offline, but its rest belief collapses within half a second, while the window is still mostly pre-cue EEG: it is likely reacting to the visual response to the cue arrow. In the cursor task that makes it commit early, often to the wrong target.</p>
+      <div class="statgrid" id="simstats"></div>
+    </div>
+    <div>
+      <div class="legend" id="leg-time"></div>
+      <div class="chart" id="time"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band rule">
+  <div class="wrap">
+    <h2>What this is, and isn't</h2>
+    <div class="limits">
+      <div><h3>A replay, not a user study</h3><p>The subjects never saw this cursor. Closed-loop use changes behaviour as people and decoders adapt, so these are pseudo-online numbers on real recordings.</p></div>
+      <div><h3>Kept honest by construction</h3><p>Training uses the same causal filter as the live path (tested equal to 1e-10). Controller settings were tuned on day 1 only. A rest class keeps the cursor still without intent.</p></div>
+      <div><h3>The EEG ceiling</h3><p>About 3 bits/min is typical for non-invasive 4-class imagery. Intracortical systems report one to two orders of magnitude more, which is the case for implants.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band rule">
+  <div class="wrap"><span>Python · pyRiemann · PyTorch · pylsl · pygame. Data: BCI Competition IV 2a (Graz, BNCI Horizon 2020 001-2014).</span><a href="https://github.com/boyatomic83/Motor_Imagery_cursor_control">github.com/boyatomic83/Motor_Imagery_cursor_control</a></div>
+</footer>
+<div class="tip" id="tip"></div>
+
+<script src="core.js"></script>
+<script>
+{
+const M = window.MICore;
+const SUBJ = [7, 3, 1, 2];
+const NAMES = ["rest", "left hand", "right hand", "feet", "tongue"];
+const ARENA_COL = ["#9c9c9c", "#338ced", "#e76624", "#00a888", "#d28e05"];
+const PIPES = [["ts_lr", "Tangent space + LR", "--c3"], ["eegnet", "EEGNet", "--c4"], ["csp_lda", "CSP + LDA", "--c1"], ["mdm", "MDM", "--c2"]];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const $ = id => document.getElementById(id);
+const tip = $("tip");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pct = (x, d = 0) => (100 * x).toFixed(d) + "%";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+function showTip(html, x, y, host) { const r = host.getBoundingClientRect(); tip.innerHTML = html; tip.style.left = (r.left + x + scrollX) + "px"; tip.style.top = (r.top + y + scrollY) + "px"; tip.style.opacity = 1; }
+function hideTip() { tip.style.opacity = 0; }
+
+let S = null, reps = {}, cur = null, prm = null, playing = !reduce, mult = 1;
+
+// ---------- console ----------
+const arena = $("arena"), actx = arena.getContext("2d"), eegc = $("eeg"), ectx = eegc.getContext("2d");
+function fit(c) { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; if (c.width !== Math.round(r.width * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); } return [r.width, r.height, d]; }
+
+$("bars").innerHTML = NAMES.map((n, k) => `<div class="bar"><span>${n}</span><i><em id="pb${k}" style="width:0;background:${ARENA_COL[k]}"></em></i><b id="pv${k}">0.00</b></div>`).join("");
+
+function newRun(s) {
+  const rep = reps[s];
+  cur = { s, rep, i: 0, T: M.timeOf(rep, 0), ctl: new M.Controller(prm.tau, prm.gamma), task: new M.Task({ speed: prm.speed }), sm: [1, 0, 0, 0, 0], trail: [], flash: null };
+  cur.task.addMarkers(rep.markers);
+  // Open mid-use: fast-forward to 1.6 s after the second cue.
+  const cue2 = rep.markers.filter(m => m[1] === "cue")[1][0];
+  advanceTo(cue2 + 1.6);
+  cur.trail = [];
+}
+function advanceTo(T) {
+  const { rep, task, ctl } = cur;
+  while (cur.i < rep.n && M.timeOf(rep, cur.i) <= T) {
+    const t = M.timeOf(rep, cur.i), p = rep.P.subarray(5 * cur.i, 5 * cur.i + 5);
+    const nRes = task.results.length;
+    const v = ctl.step(p, t);
+    task.step(t, v);
+    cur.sm = ctl.sm.slice();
+    if (task.phase === "active" || task.phase === "fixation") { cur.trail.push(task.pos.slice()); if (cur.trail.length > 40) cur.trail.shift(); }
+    if (task.results.length > nRes) { cur.flash = { r: task.results[task.results.length - 1], at: t }; cur.trail = []; }
+    cur.i++;
+  }
+  cur.T = T;
+}
+function drawArena() {
+  const [W, H, d] = fit(arena); actx.setTransform(d, 0, 0, d, 0, 0);
+  actx.fillStyle = "#060f2b"; actx.fillRect(0, 0, W, H);
+  const task = cur.task, cx = W / 2, cy = H / 2 + 14, sc = Math.min(W, H - 60) / 2 / 330 * 0.95;
+  actx.strokeStyle = "#1c2f63"; actx.lineWidth = 1;
+  actx.beginPath(); actx.arc(cx, cy, 250 * sc, 0, 7); actx.stroke();
+  actx.beginPath(); actx.moveTo(cx - 9, cy); actx.lineTo(cx + 9, cy); actx.moveTo(cx, cy - 9); actx.lineTo(cx, cy + 9); actx.stroke();
+  const now = performance.now() / 1000;
+  task.targets.forEach((tp, i) => {
+    const k = i + 1, x = cx + tp[0] * sc, y = cy + tp[1] * sc, r = 60 * sc, col = ARENA_COL[k];
+    const active = task.phase === "active" && task.target === k;
+    if (active) {
+      actx.fillStyle = col + "33"; actx.beginPath(); actx.arc(x, y, r * (1.45 + (reduce ? 0 : 0.08 * Math.sin(now * 5))), 0, 7); actx.fill();
+      actx.fillStyle = col; actx.beginPath(); actx.arc(x, y, r, 0, 7); actx.fill();
+    } else {
+      actx.fillStyle = col + "2a"; actx.beginPath(); actx.arc(x, y, r, 0, 7); actx.fill();
+      actx.strokeStyle = col; actx.lineWidth = 2; actx.stroke();
+    }
+    actx.fillStyle = active ? "#fff" : col; actx.font = `600 ${Math.max(11, Math.round(13 * sc / 0.8))}px "Red Hat Text",sans-serif`;
+    actx.textAlign = "center"; actx.textBaseline = "middle";
+    const lab = NAMES[k].toUpperCase();
+    if (k === 1 || k === 2) actx.fillText(lab, x, y + r + 16); else actx.fillText(lab, x + r + 10 + actx.measureText(lab).width / 2, y);
+  });
+  // trail and cursor
+  const pts = cur.trail.map(q => [cx + q[0] * sc, cy + q[1] * sc]);
+  for (let i = 1; i < pts.length; i++) { actx.strokeStyle = `rgba(238,242,251,${i / pts.length * 0.8})`; actx.lineWidth = 3; actx.beginPath(); actx.moveTo(...pts[i - 1]); actx.lineTo(...pts[i]); actx.stroke(); }
+  const px = cx + task.pos[0] * sc, py = cy + task.pos[1] * sc;
+  actx.fillStyle = "rgba(255,255,255,.14)"; actx.beginPath(); actx.arc(px, py, 22, 0, 7); actx.fill();
+  actx.fillStyle = "#fff"; actx.beginPath(); actx.arc(px, py, 10, 0, 7); actx.fill();
+  // banner
+  let msg = "Waiting for the first trial", col = "#93a1c2";
+  if (task.phase === "active") { msg = "Imagine: " + NAMES[task.target]; col = ARENA_COL[task.target]; }
+  else if (task.phase === "fixation") msg = "Fixation: rest";
+  else if (task.phase === "feedback" && cur.flash) {
+    const r = cur.flash.r;
+    msg = r.outcome === "hit" ? `Hit in ${r.t.toFixed(2)} s` : r.outcome === "wrong" ? `Wrong target: ${NAMES[r.selected]}` : "Timeout";
+    col = r.outcome === "hit" ? "#ff4f8b" : r.outcome === "wrong" ? "#ff8a8a" : "#93a1c2";
+  }
+  actx.fillStyle = col; actx.font = `700 ${W < 420 ? 19 : 23}px "Red Hat Display",sans-serif`; actx.textAlign = "center"; actx.textBaseline = "top";
+  actx.fillText(msg, cx, 16);
+  if (cur.flash && cur.T - cur.flash.at < 0.45 && cur.flash.r.outcome === "hit") {
+    const tp = task.targets[cur.flash.r.selected - 1], a = 1 - (cur.T - cur.flash.at) / 0.45;
+    actx.strokeStyle = `rgba(255,79,139,${a})`; actx.lineWidth = 4; actx.beginPath(); actx.arc(cx + tp[0] * sc, cy + tp[1] * sc, 60 * sc * (1.1 + 0.5 * (1 - a)), 0, 7); actx.stroke();
+  }
+}
+function drawEEG() {
+  const [W, H, d] = fit(eegc); ectx.setTransform(d, 0, 0, d, 0, 0); ectx.clearRect(0, 0, W, H);
+  const rep = cur.rep, fs = rep.eeg_fs, n = 3 * fs, end = Math.min(Math.floor(cur.T * fs), rep.E.length / 3), start = end - n;
+  const cols = ["#6fa8f5", "#c4cee6", "#6fa8f5"];
+  for (let c = 0; c < 3; c++) {
+    const y0 = H / 6 + c * H / 3, amp = H / 6 / 40;
+    ectx.strokeStyle = cols[c]; ectx.lineWidth = 1.1; ectx.beginPath();
+    for (let j = 0; j < n; j++) { const idx = start + j; const v = idx >= 0 ? rep.E[idx * 3 + c] * rep.eeg_scale : 0; const x = j / (n - 1) * W, y = y0 - Math.max(-40, Math.min(40, v)) * amp; j ? ectx.lineTo(x, y) : ectx.moveTo(x, y); }
+    ectx.stroke();
+  }
+}
+function drawPanel() {
+  for (let k = 0; k < 5; k++) { $("pb" + k).style.width = pct(cur.sm[k], 1); $("pv" + k).textContent = cur.sm[k].toFixed(2); }
+  const s = cur.task.summary(), f = (lab, v) => `<div>${lab}<b>${v}</b></div>`;
+  $("score").innerHTML = f("trials", s.n || 0) + f("hit", s.n ? pct(s.hit) : "–") + f("wrong", s.n ? pct(s.wrong) : "–") + f("bits/min", s.n ? s.bitsPerMin.toFixed(1) : "–");
+  const t = Math.max(0, cur.T), tot = cur.rep.seconds;
+  $("clock").textContent = `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")} / ${Math.floor(tot / 60)}:${String(tot % 60).padStart(2, "0")}`;
+}
+let lastFrame = null;
+function frame(ts) {
+  if (cur) {
+    if (playing && lastFrame !== null) {
+      const T = cur.T + Math.min(0.1, (ts - lastFrame) / 1000) * mult;
+      advanceTo(T);
+      if (cur.i >= cur.rep.n) newRun(cur.s);
+    }
+    drawArena(); drawEEG(); drawPanel();
+  }
+  lastFrame = ts; requestAnimationFrame(frame);
+}
+
+function chips() {
+  $("chips").innerHTML = SUBJ.map(s => `<button class="chip" data-s="${s}" aria-pressed="${s === cur?.s}">A0${s}<small>${pct(reps[s].full_session.hit)} hits</small></button>`).join("");
+}
+$("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; newRun(+b.dataset.s); chips(); whatIf(); });
+$("play").addEventListener("click", () => { playing = !playing; $("play").textContent = playing ? "Pause" : "Play"; });
+$("restart").addEventListener("click", () => newRun(cur.s));
+$("speed").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; mult = +b.dataset.s; [...$("speed").children].forEach(x => x.setAttribute("aria-pressed", x === b)); });
+
+function setSliders() {
+  $("s-tau").value = prm.tau; $("s-gamma").value = prm.gamma; $("s-speed").value = prm.speed;
+  $("o-tau").textContent = (+prm.tau).toFixed(2) + " s"; $("o-gamma").textContent = (+prm.gamma).toFixed(2); $("o-speed").textContent = prm.speed + " px/s";
+}
+function whatIf() {
+  const t = M.simulate(cur.rep, cur.rep.P, prm).summary();
+  $("whatif").textContent = `With these settings, A0${cur.s}'s 5 minutes score ${pct(t.hit)} hits, ${pct(t.wrong)} wrong, ${t.bitsPerMin.toFixed(1)} bits/min.`;
+}
+["tau", "gamma", "speed"].forEach(k => $("s-" + k).addEventListener("input", e => {
+  prm = { ...prm, [k]: +e.target.value }; setSliders();
+  cur.ctl.tau = prm.tau; cur.ctl.gamma = prm.gamma; cur.task.speed = prm.speed; whatIf();
+}));
+$("reset").addEventListener("click", () => { prm = { ...S.control }; setSliders(); cur.ctl.tau = prm.tau; cur.ctl.gamma = prm.gamma; cur.task.speed = prm.speed; whatIf(); });
+
+// ---------- charts ----------
+function route(p) {
+  const st = S.latency[p].stages, cols = ["--c1", "--accent", "--c1", "--c3"];
+  const items = [["Headset replay", "22 ch · 250 Hz · 40 ms chunks", null], ["LSL transport", "EEG to decoder", st.eeg_to_decoder_ms], ["Decoder", p === "ts_lr" ? "filter · covariance · tangent space · LR" : "filter · EEGNet CNN", st.compute_ms], ["Cursor UI", "LSL in, render, flip", st.control_to_ui_ms + st.ui_to_flip_ms]];
+  $("route").innerHTML = items.map(([a, b, ms]) => `<div class="stn"><b>${a}</b><span>${b}</span><em>${ms === null ? "source" : ms.toFixed(2) + " ms"}</em></div>`).join("");
+  const parts = [["EEG → decoder", st.eeg_to_decoder_ms, "--c1"], ["decode", st.compute_ms, "--accent"], ["decoder → UI", st.control_to_ui_ms, "--c2"], ["render + flip", st.ui_to_flip_ms, "--c3"]];
+  const tot = parts.reduce((a, x) => a + x[1], 0);
+  $("stack").innerHTML = parts.map(([n, v, c]) => `<i title="${n}: ${v.toFixed(2)} ms" style="flex:${v / tot};background:var(${c})"></i>`).join("");
+}
+let latP = "ts_lr";
+function hist() {
+  const host = $("hist"), L = S.latency[latP], h = L.hist, W = host.clientWidth, H = host.clientHeight;
+  const m = { l: 44, r: 12, t: 30, b: 34 }, xmax = Math.max(40, Math.ceil(L.max / 10) * 10 + 5), nb = Math.round(xmax / 0.5);
+  const ymax = Math.max(...h), X = v => m.l + v / xmax * (W - m.l - m.r), Y = v => H - m.b - v / ymax * (H - m.t - m.b);
+  const bw = Math.max(1, X(0.5) - X(0) - 0.6), accent = css("--accent"), c1 = css("--c1");
+  let g = "";
+  for (let v = 0; v <= xmax; v += 10) g += `<line x1="${X(v)}" x2="${X(v)}" y1="${H - m.b}" y2="${H - m.b + 5}" stroke="var(--rule)"/><text x="${X(v)}" y="${H - m.b + 20}" text-anchor="middle">${v}</text>`;
+  const yt = ymax > 1200 ? 500 : 250;
+  for (let v = 0; v <= ymax; v += yt) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  let bars = "";
+  for (let i = 0; i < nb && i < h.length; i++) if (h[i]) bars += `<rect data-i="${i}" x="${X(i * 0.5)}" y="${Y(h[i])}" width="${bw}" height="${Math.max(1, H - m.b - Y(h[i]))}" rx="1" fill="${c1}"/>`;
+  const q = (v, lab, dy) => `<line x1="${X(v)}" x2="${X(v)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="var(--ink)" stroke-dasharray="${lab === "p99" ? "4 3" : ""}"/><text x="${X(v) + 6}" y="${m.t + dy}" style="fill:var(--ink)">${lab} ${v.toFixed(1)} ms</text>`;
+  host.innerHTML = `<svg>${g}${bars}${q(L.median, "median", 4)}${q(L.p99, "p99", 22)}<text x="${W - m.r}" y="${m.t - 12}" text-anchor="end">worst of ${L.n.toLocaleString()}: ${L.max.toFixed(1)} ms</text><text x="${(m.l + W - m.r) / 2}" y="${H - 2}" text-anchor="middle">newest EEG sample → frame on screen (ms)</text><text x="${m.l}" y="${m.t - 12}">updates</text><rect id="hhit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  const hit = host.querySelector("#hhit");
+  hit.addEventListener("mousemove", e => { const r = host.getBoundingClientRect(), x = e.clientX - r.left, i = Math.floor((x - m.l) / (W - m.l - m.r) * xmax / 0.5); if (i < 0 || i >= h.length) return hideTip(); showTip(`${(i * 0.5).toFixed(1)}–${(i * 0.5 + 0.5).toFixed(1)} ms: <b>${h[i]}</b> updates`, x, Y(h[i] || 0), host); });
+  hit.addEventListener("mouseleave", hideTip);
+}
+$("latsel").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; latP = b.dataset.p; [...$("latsel").children].forEach(x => x.setAttribute("aria-pressed", x === b)); route(latP); hist(); });
+
+function dots() {
+  $("leg-acc").innerHTML = PIPES.map(([, n, c]) => `<span><i style="background:var(${c})"></i>${n}</span>`).join("") + `<span><i class="dash" style="border-color:var(--grey)"></i>chance</span>`;
+  const rows = [...Array(9).keys()].map(i => ({ lab: "A0" + (i + 1), v: PIPES.map(([p]) => S.acc[p][i]) }));
+  rows.push({ lab: "mean", v: PIPES.map(([p]) => S.acc[p].reduce((a, b) => a + b, 0) / 9), mean: true });
+  $("dots").innerHTML = rows.map(r => `<div class="drow${r.mean ? " mean" : ""}"><span>${r.lab}</span><div class="track"><div class="chance" style="left:25%"></div>${r.v.map((v, j) => `<span class="dot" data-t="${esc(r.lab + " · " + PIPES[j][1] + ": " + pct(v, 1))}" style="left:${v * 100}%;background:var(${PIPES[j][2]})"></span>`).join("")}</div><span class="v">${pct(r.v[0], 1)}</span></div>`).join("");
+  $("axis").innerHTML = [0, 25, 50, 75, 100].map(v => `<span style="left:${v}%">${v}%</span>`).join("");
+  $("dots").addEventListener("mouseover", e => { const d = e.target.closest(".dot"); if (!d) return; const r = $("dots").getBoundingClientRect(), b = d.getBoundingClientRect(); showTip(esc(d.dataset.t), b.left - r.left + 6, b.top - r.top, $("dots")); });
+  $("dots").addEventListener("mouseout", e => { if (e.target.closest(".dot")) hideTip(); });
+  $("kappas").innerHTML = PIPES.map(([p, n]) => `<div class="stat"><b>${pct(S.acc[p].reduce((a, b) => a + b, 0) / 9, 1)}</b><span>${n} · κ ${S.kappa[p].toFixed(2)}</span></div>`).join("");
+}
+
+function timeChart() {
+  const C = S.curves, ser = [["P(imagined class), tangent space", C.ptrue_ts_lr, "--c3", ""], ["P(rest), tangent space", C.prest_ts_lr, "--grey", ""], ["P(rest), EEGNet", C.prest_eegnet, "--c4", "6 4"]];
+  $("leg-time").innerHTML = ser.map(([n, , c, d]) => `<span><i class="${d ? "dash" : "line"}" style="${d ? "" : "background:var(" + c + ")"}"></i>${n}</span>`).join("");
+  const host = $("time"), W = host.clientWidth, H = host.clientHeight, m = { l: 40, r: 14, t: 14, b: 40 }, t = C.time_s, tmax = t[t.length - 1];
+  const X = v => m.l + v / tmax * (W - m.l - m.r), Y = v => H - m.b - v * (H - m.t - m.b);
+  let g = `<rect x="${X(0)}" y="${m.t}" width="${X(4) - X(0)}" height="${H - m.t - m.b}" fill="var(--panel)"/><text x="${X(0) + 8}" y="${m.t + 18}">imagery period</text>`;
+  for (let v = 0; v <= 1.001; v += 0.25) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v.toFixed(2).replace(/0$/, "").replace(/\.0$/, "")}</text>`;
+  for (let v = 0; v <= tmax; v += 1) g += `<text x="${X(v)}" y="${H - m.b + 20}" text-anchor="middle">${v}</text>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 3}" text-anchor="middle">end of the 2 s window, seconds after the cue</text>`;
+  const lines = ser.map(([, y, c, d]) => `<polyline fill="none" stroke="var(${c})" stroke-width="2.5" stroke-dasharray="${d}" stroke-linejoin="round" points="${t.map((v, i) => X(v) + "," + Y(y[i])).join(" ")}"/>`).join("");
+  host.innerHTML = `<svg>${g}${lines}<line id="xh" y1="${m.t}" y2="${H - m.b}" stroke="var(--ink)" opacity="0"/><rect id="thit" x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}" fill="transparent"/></svg>`;
+  const xh = host.querySelector("#xh"), hit = host.querySelector("#thit");
+  hit.addEventListener("mousemove", e => {
+    const r = host.getBoundingClientRect(), x = e.clientX - r.left, v = (x - m.l) / (W - m.l - m.r) * tmax;
+    let i = 0; t.forEach((tv, j) => { if (Math.abs(tv - v) < Math.abs(t[i] - v)) i = j; });
+    xh.setAttribute("x1", X(t[i])); xh.setAttribute("x2", X(t[i])); xh.setAttribute("opacity", .5);
+    showTip(`${t[i].toFixed(2)} s · ${ser.map(([n, y]) => n.split(",")[0] + (n.includes("EEGNet") ? " EEGNet" : "") + " " + y[i].toFixed(2)).join(" · ")}`, X(t[i]), m.t + 10, host);
+  });
+  hit.addEventListener("mouseleave", () => { hideTip(); xh.setAttribute("opacity", 0); });
+  const sm = S.sim, st = (v, l) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+  $("simstats").innerHTML = st(pct(sm.ts_lr.hit_rate, 1), "cursor hits, tangent space (all 9 subjects, day 2)") + st(pct(sm.eegnet.hit_rate, 1), "cursor hits, EEGNet (same task, same tuning)") + st(pct(sm.ts_lr.wrong_rate, 1), "wrong-target selections, tangent space") + st(pct(sm.eegnet.wrong_rate, 1), "wrong-target selections, EEGNet");
+}
+
+const ro = new ResizeObserver(() => { if (S) { hist(); timeChart(); } });
+Promise.all([fetch("summary.json").then(r => r.json()), ...SUBJ.map(s => fetch(`replay_A0${s}.json`).then(r => r.json()))]).then(([sum, ...rs]) => {
+  S = sum; prm = { ...S.control };
+  rs.forEach(r => { r.P = M.decodeProbs(r.probs, r.n); r.E = M.decodeEEG(r.eeg); reps[r.subject] = r; });
+  const L = S.latency.ts_lr;
+  $("f-lat").textContent = L.median.toFixed(1) + " ms";
+  $("f-acc").textContent = pct(S.acc.ts_lr.reduce((a, b) => a + b, 0) / 9, 1);
+  $("l-n").textContent = (S.latency.ts_lr.n + S.latency.eegnet.n).toLocaleString();
+  newRun(7); chips(); setSliders(); whatIf();
+  $("play").textContent = playing ? "Pause" : "Play";
+  route("ts_lr"); dots(); hist(); timeChart();
+  ro.observe($("hist")); ro.observe($("time"));
+  requestAnimationFrame(frame);
+}).catch(err => { $("console").insertAdjacentHTML("afterend", `<p class="what">Could not load the replay data (${esc(err.message)}).</p>`); });
+}
+</script>
