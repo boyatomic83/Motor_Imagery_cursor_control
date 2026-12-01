@@ -9,6 +9,10 @@ process turns every 40 ms chunk into class probabilities and a velocity, and a t
 moves a cursor through a center-out task. The same control stream can also drive the real OS
 mouse pointer.
 
+**Live interactive demo: https://boyatomic83.github.io/Motor_Imagery_cursor_control/**
+(in-browser replay of the real decoder stream, with adjustable controller settings, measured
+latency and cross-session results; source in `web/`, data exported by `python -m micursor.export_web`)
+
 ![demo](results/demo_A07.gif)
 
 *Subject A07, session E, live LSL pipeline (full 100 s video: `results/demo_A07.mp4`). The
@@ -265,6 +269,8 @@ To reproduce every number and figure here (~45 min on 4 cores):
 | `micursor/cursor_app.py` | pygame UI, event-driven rendering, per-stage latency logging, MP4 recording |
 | `micursor/os_cursor.py` | drives the system mouse pointer from the control stream |
 | `micursor/report.py` | `results/RESULTS.md` and figures |
+| `micursor/export_web.py` | exports real decoder output + summary data for the web demo |
+| `web/` | the interactive web demo (static; served from the `gh-pages` branch) |
 | `tests/` | signal-path equivalence, dropout handling, task logic, LSL round trip, EEGNet |
 
 Data: Brunner, Leeb, Müller-Putz, Schlögl, Pfurtscheller, *BCI Competition 2008 – Graz data
